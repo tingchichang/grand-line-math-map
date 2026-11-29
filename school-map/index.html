@@ -38,6 +38,7 @@ button{cursor:pointer}
 .hero p{max-width:74ch;color:var(--ink2);margin:8px 0 0}
 nav.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:5}
 nav.tabs button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+nav.tabs a.tablink{border:2px solid var(--red);background:var(--card);color:var(--red);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;text-decoration:none}
 nav.tabs button[aria-selected="true"]{background:var(--sea);border-color:var(--sea);color:var(--paper)}
 section.view{display:none} section.view.on{display:block}
 h2{font-size:clamp(22px,3vw,30px);margin-top:10px}
@@ -126,6 +127,7 @@ svg text{font-family:var(--f-body)}
   <button role="tab" data-v="lfitems" aria-selected="false">學扶各學習內容</button>
   <button role="tab" data-v="cure" aria-selected="false">迷思解藥</button>
   <button role="tab" data-v="micro" aria-selected="false">迷思微課程</button>
+  <a class="tablink" href="../school-lab/">迷思探究實驗室 ↗</a>
 </nav>
 <main id="app"></main>
 <div class="foot">「年級未通過率」＝篩選（或成長）測驗未通過人數 ÷ 全年級學生數；會考「待加強」比例以該年有效作答的考生計算。兩者分母不同，對照時看的是同一屆學生的趨勢，不是精確的換算。縣市欄為臺中市該年級的年級未通過率。搭配<a href="https://tingchichang.github.io/grand-line-math-map/" target="_blank" rel="noopener">《偉大航道學力航海圖》</a>使用。</div>
