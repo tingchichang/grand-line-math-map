@@ -110,6 +110,58 @@ svg text{font-family:var(--f-body)}
 @media (max-width:820px){.game{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.pop{animation:pop .4s ease}@keyframes pop{0%{transform:scale(.92);opacity:.3}100%{transform:scale(1);opacity:1}}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap">
+<style>
+/* 主題：洛可可浮世樂章 —— 洛可可的粉彩、金邊與渦卷，配上浮世繪的青海波與浪花，再加一行五線譜音符。
+   只覆蓋顏色、字型與裝飾；版面與互動沿用原本的樣式。 */
+:root{
+  --paper:#fbf3ea; --paper2:#f3e1d6; --card:#fffaf4; --ink:#2e2433; --ink2:#6d5a6b;
+  --red:#c0475e; --gold:#b8893a; --sea:#2c4f7c; --sea2:#4f7fa8; --line:#e2c9b4;
+  --good:#4f8f73; --c1:#c0475e; --c2:#e3b56a; --c3:#5f9e85; --shadow:rgba(120,70,90,.16); --grid:#ecd9cc; --white:#fffaf4;
+  --f-pirate:"Cormorant Garamond","Noto Serif TC",serif;
+  --bgpat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23b8893a' stroke-opacity='.16'%3E%3Cpath d='M0 24a24 24 0 0 1 48 0M8 24a16 16 0 0 1 32 0M16 24a8 8 0 0 1 16 0M-24 12a24 24 0 0 1 48 0M-16 12a16 16 0 0 1 32 0M-8 12a8 8 0 0 1 16 0M24 12a24 24 0 0 1 48 0M32 12a16 16 0 0 1 32 0M40 12a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E");
+  --herobg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 240'%3E%3Cg fill='none' stroke='%23b8893a' stroke-opacity='.5' stroke-width='1.1'%3E%3Cpath d='M30 46C150 16 250 76 370 46S550 16 600 36'/%3E%3Cpath d='M30 58C150 28 250 88 370 58S550 28 600 48'/%3E%3Cpath d='M30 70C150 40 250 100 370 70S550 40 600 60'/%3E%3Cpath d='M30 82C150 52 250 112 370 82S550 52 600 72'/%3E%3Cpath d='M30 94C150 64 250 124 370 94S550 64 600 84'/%3E%3C/g%3E%3Cg fill='%23c0475e' fill-opacity='.6'%3E%3Cellipse cx='140' cy='62' rx='7' ry='5' transform='rotate(-20 140 62)'/%3E%3Crect x='146' y='28' width='1.8' height='34'/%3E%3Cellipse cx='205' cy='76' rx='7' ry='5' transform='rotate(-20 205 76)'/%3E%3Crect x='211' y='42' width='1.8' height='34'/%3E%3Cellipse cx='268' cy='70' rx='7' ry='5' transform='rotate(-20 268 70)'/%3E%3Crect x='274' y='36' width='1.8' height='34'/%3E%3Cpath d='M211 42q14 4 63-6v4q-49 10-63 6z'/%3E%3Cellipse cx='420' cy='52' rx='7' ry='5' transform='rotate(-20 420 52)'/%3E%3Crect x='426' y='18' width='1.8' height='34'/%3E%3Cpath d='M427.8 18q10 8 4 20q2-10-4-14z'/%3E%3C/g%3E%3Cpath d='M250 240C292 178 372 122 462 126C526 129 562 172 536 198C518 215 490 203 497 186C502 174 520 177 518 188C562 192 590 210 600 214L600 240Z' fill='%232c4f7c' fill-opacity='.2'/%3E%3Cpath d='M330 240C360 205 410 180 470 186C500 189 520 205 512 220C506 231 492 226 495 217' fill='none' stroke='%232c4f7c' stroke-opacity='.35' stroke-width='2'/%3E%3Cg fill='%23fffaf4' stroke='%232c4f7c' stroke-opacity='.45'%3E%3Ccircle cx='470' cy='124' r='5'/%3E%3Ccircle cx='488' cy='128' r='4'/%3E%3Ccircle cx='503' cy='135' r='3.5'/%3E%3Ccircle cx='455' cy='126' r='3.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%23b8893a' stroke-opacity='.65' stroke-width='1.6'%3E%3Cpath d='M70 214C38 186 66 144 104 158C130 168 122 198 100 193C86 190 90 174 101 177'/%3E%3Cpath d='M180 214C212 186 184 144 146 158C120 168 128 198 150 193C164 190 160 174 149 177'/%3E%3Cpath d='M100 214Q125 196 150 214'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1b1626; --paper2:#262036; --card:#241d33; --ink:#f4e9df; --ink2:#cbb6c4;
+  --red:#f08aa0; --gold:#e6c27a; --sea:#9ec3ea; --sea2:#bcd7f2; --line:#4a3c58;
+  --good:#8fd1b5; --c1:#f08aa0; --c2:#e6c27a; --c3:#8fd1b5; --shadow:rgba(0,0,0,.45); --grid:#3a3049; --white:#241d33;
+  --bgpat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23e6c27a' stroke-opacity='.09'%3E%3Cpath d='M0 24a24 24 0 0 1 48 0M8 24a16 16 0 0 1 32 0M16 24a8 8 0 0 1 16 0M-24 12a24 24 0 0 1 48 0M-16 12a16 16 0 0 1 32 0M-8 12a8 8 0 0 1 16 0M24 12a24 24 0 0 1 48 0M32 12a16 16 0 0 1 32 0M40 12a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E")}}
+:root[data-theme="dark"]{
+  --paper:#1b1626; --paper2:#262036; --card:#241d33; --ink:#f4e9df; --ink2:#cbb6c4;
+  --red:#f08aa0; --gold:#e6c27a; --sea:#9ec3ea; --sea2:#bcd7f2; --line:#4a3c58;
+  --good:#8fd1b5; --c1:#f08aa0; --c2:#e6c27a; --c3:#8fd1b5; --shadow:rgba(0,0,0,.45); --grid:#3a3049; --white:#241d33;
+  --bgpat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23e6c27a' stroke-opacity='.09'%3E%3Cpath d='M0 24a24 24 0 0 1 48 0M8 24a16 16 0 0 1 32 0M16 24a8 8 0 0 1 16 0M-24 12a24 24 0 0 1 48 0M-16 12a16 16 0 0 1 32 0M-8 12a8 8 0 0 1 16 0M24 12a24 24 0 0 1 48 0M32 12a16 16 0 0 1 32 0M40 12a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E")}
+body{background-color:var(--paper);background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--red) 14%,transparent) 0,transparent 45%),radial-gradient(ellipse at 95% 55%,color-mix(in srgb,var(--c3) 14%,transparent) 0,transparent 40%),var(--bgpat)}
+.hero{position:relative;border-bottom:0;padding-bottom:22px;background:var(--herobg) right bottom/min(620px,70%) auto no-repeat}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold) 82%,transparent);-webkit-mask:radial-gradient(circle 4px at 50% 50%,#000 98%,transparent) 0 0/14px 10px repeat-x;mask:radial-gradient(circle 4px at 50% 50%,#000 98%,transparent) 0 0/14px 10px repeat-x;opacity:.7}
+.eyebrow{font-style:italic;font-weight:700;letter-spacing:.12em;color:var(--gold)}
+.eyebrow::before,.eyebrow::after{content:" ❦ ";color:var(--red);font-style:normal}
+.hero h1{letter-spacing:.04em}
+.hero h1 em{color:var(--red);background:linear-gradient(transparent 72%,color-mix(in srgb,var(--gold) 38%,transparent) 72%)}
+.hero p{position:relative;z-index:1}
+@media (max-width:760px){.hero{background-size:90% auto;background-position:right top;padding-top:110px}}
+h2::before{content:"❧ ";color:var(--gold);font-weight:400}
+.card,.side,.panel,.kpi{border:1.5px solid var(--line);border-radius:18px;box-shadow:0 1px 0 #fff8 inset,0 6px 18px var(--shadow)}
+.card{background-color:var(--card);background-image:radial-gradient(circle at 0 0,color-mix(in srgb,var(--gold) 26%,transparent) 0 9px,transparent 10px),radial-gradient(circle at 100% 0,color-mix(in srgb,var(--gold) 26%,transparent) 0 9px,transparent 10px),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--gold) 26%,transparent) 0 9px,transparent 10px),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--gold) 26%,transparent) 0 9px,transparent 10px);outline:1px solid color-mix(in srgb,var(--gold) 35%,transparent);outline-offset:-6px}
+.kpi b{color:var(--sea)}
+nav.tabs{background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs button{border:1.5px solid var(--gold);background:var(--card);color:var(--ink)}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--red),var(--sea));border-color:transparent;color:#fffaf4;box-shadow:0 3px 10px var(--shadow)}
+nav.tabs a.tablink{border-color:var(--gold)!important;color:var(--gold)!important}
+.btn{border-radius:999px;border-color:var(--sea);color:var(--sea)}
+.btn.pri,.btn.on{background:linear-gradient(135deg,var(--sea),color-mix(in srgb,var(--sea) 60%,var(--red)));color:#fffaf4;border-color:transparent}
+.btn.red{border-color:var(--red);color:var(--red)}
+.side button.on,.mclist button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.mcnav a{border-color:var(--gold)}
+.mch>h3 small,.card>h3 small{color:var(--red);font-family:var(--f-pirate);font-size:18px}
+.timer{background:linear-gradient(135deg,var(--sea),color-mix(in srgb,var(--sea) 55%,var(--red)))}
+.why,.reveal{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--card))}
+.tasks li.done{border-color:var(--good)}
+.qimg{border-color:var(--gold)}
+.foot{border-top:1px solid var(--gold)}
+</style>
+
 <div class="wrap">
 <section class="hero">
   <div class="eyebrow">Grand Line · 溪南國中國語文科</div>
