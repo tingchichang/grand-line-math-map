@@ -59,6 +59,9 @@ tr.screen td{background:color-mix(in srgb,var(--red) 7%,transparent)}
 tr.screen td:first-child{box-shadow:inset 4px 0 0 var(--red)}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;border:1px solid var(--line);background:var(--paper)}
 .tag.s{color:var(--red);border-color:var(--red)} .tag.g{color:var(--sea2);border-color:var(--sea2)}
+.tag.c{color:var(--c3);border-color:var(--c3)} tr.caprow td{font-weight:600;border-top:2px solid var(--line)}
+.warnbox{border:2px solid var(--red)!important} .warnbox h3{color:var(--red)} .warnbox p{margin:6px 0 0}
+.cohortcard{box-shadow:inset 6px 0 0 var(--cc)} .cohortcard h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .cdot{width:12px;height:12px;border-radius:50%;background:var(--cc);display:inline-block}
 .game{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;margin-top:14px}
 .guessbox h3{font-size:22px}
 .big{font-family:var(--f-display);font-size:64px;font-weight:900;line-height:1;color:var(--red)}
@@ -269,13 +272,29 @@ function viewCap(){const ys=Object.keys(D.cap).map(Number);
    <div class="legend"><span><i style="background:var(--c1)"></i>待加強</span><span><i style="background:var(--c2)"></i>基礎</span><span><i style="background:var(--c3)"></i>精熟</span></div></div>
    <div class="kpis">${ys.map(y=>`<div class="kpi"><b>${D.cap[y].school[0]}%</b><span>${y} 年待加強（精熟 ${D.cap[y].school[2]}%）</span></div>`).join('')}</div></section>`}
 
-/* ---------- 學扶未通過率 ---------- */
+/* ---------- 學扶未通過率：依「屆」排列，同一屆才能前後比較 ---------- */
+let lfOpen=false;
 function viewLf(){const sc=Object.keys(D.screen).sort(),gr=Object.keys(D.growth).sort();
-  const tab=(obj,ks,title)=>`<div class="card scroll"><h3>${title}</h3><table style="margin-top:8px">${TH.replace('施測時間・年級','施測時間・年級')}${ks.flatMap(k=>Object.keys(obj[k]).map(g=>{const d=obj[k][g];return `<tr><td class="left"><b>${roc(k)}</b> ${g} 年級</td><td>${d.students}</td><td>${d.tested}</td><td>${d.fail}</td><td>${pct(d.failTested)}</td><td class="hot">${pct(d.failGrade)}</td><td>${pct(d.county)}</td></tr>`})).join('')}</table></div>`;
-  const gap=[];sc.forEach(k=>Object.entries(D.screen[k]).forEach(([g,d])=>gap.push({k,g,v:d.failGrade,c:d.county})));
-  $('#app').innerHTML=`<section class="view on"><h2>學習扶助英語未通過率</h2><p class="lead">每一次篩選（5 月）與成長（12 月）測驗的英語未通過情形。紅字的年級未通過率可以直接和臺中市比較。</p>
-   <div class="card"><h3>篩選測驗：本校與臺中市</h3>${gap.map(x=>`<div class="bar"><span>${roc(x.k)}｜${x.g} 年級</span><span class="t"><i style="width:${x.v*100/0.7}%"></i><u style="left:${x.c*100/0.7}%"></u></span><span>${pct(x.v,1)}</span></div>`).join('')}<div class="legend"><span><i style="background:var(--red)"></i>本校年級未通過率</span><span><i style="background:var(--sea)"></i>臺中市（直線）</span></div></div>
-   ${tab(D.screen,sc,'篩選測驗（5 月，七、八年級）')}${tab(D.growth,gr,'成長測驗（12 月，七～九年級）')}</section>`}
+  const yms=[...sc,...gr].sort(),minYm=yms[0],maxYm=yms[yms.length-1];
+  const now=new Date(),syNow=(now.getMonth()>=7?now.getFullYear():now.getFullYear()-1)-1911;   // 目前學年度
+  const status=Y=>{const g=syNow-(Y-3)+7;return g>9?'已畢業':g>=7?`目前 ${g} 年級`:'尚未入學'};
+  const ys=[];for(let Y=105;Y<=syNow+3;Y++)if(cohort(Y).some(r=>r.d))ys.push(Y);ys.reverse();
+  const rows=Y=>cohort(Y).map(r=>{const d=r.d,why=r.ym>maxYm?'還沒施測':r.ym<minYm?'早於資料範圍（資料從 '+roc(minYm)+' 開始）':'資料夾中沒有這一次的未通過率';
+    return `<tr class="${r.kind==='screen'?'screen':''}"><td class="left"><b>${roc(r.ym)}</b> ${r.label} <span class="tag ${r.kind==='screen'?'s':'g'}">${r.kind==='screen'?'篩選':'成長'}</span></td>${d?`<td>${d.students}</td><td>${d.tested}</td><td>${d.fail}</td><td>${pct(d.failTested)}</td><td class="hot">${pct(d.failGrade)}</td><td>${pct(d.county)}</td>`:`<td colspan="6" class="note">${why}</td>`}</tr>`}).join('')
+    +(capOf(Y)?`<tr class="caprow"><td class="left"><b>${Y}.05</b> 國中教育會考 <span class="tag c">會考</span></td><td colspan="6">待加強 <b class="hot">${capOf(Y).school[0]}%</b>　基礎 ${capOf(Y).school[1]}%　精熟 ${capOf(Y).school[2]}%　<span class="note">（考生 ${capOf(Y).n} 人）</span></td></tr>`:'');
+  const tab=(obj,ks,title)=>`<h3 style="margin-top:14px">${title}</h3><table style="margin-top:8px">${TH}${ks.flatMap(k=>Object.keys(obj[k]).map(g=>{const d=obj[k][g],Y=+k.slice(0,4)-1911+(k.endsWith('05')?0:1)-g+9;return `<tr><td class="left"><b>${roc(k)}</b> ${g} 年級 <span class="tag">${Y} 年會考屆</span></td><td>${d.students}</td><td>${d.tested}</td><td>${d.fail}</td><td>${pct(d.failTested)}</td><td class="hot">${pct(d.failGrade)}</td><td>${pct(d.county)}</td></tr>`})).join('')}</table>`;
+  const ex=ys.filter(Y=>Y<=syNow+1&&cohort(Y)[1].d&&cohort(Y+1)[1].d&&cohort(Y+1)[3].d)[0];   // 舉例用的相鄰兩屆
+  const exA=ex&&cohort(ex+1)[1],exB=ex&&cohort(ex)[1],exC=ex&&cohort(ex+1)[3];
+  $('#app').innerHTML=`<section class="view on"><h2>學習扶助英語未通過率（依屆排列）</h2>
+   <p class="lead">每一張卡片是<b>同一屆學生</b>：從七年級 12 月的成長測驗、5 月的篩選測驗，到八、九年級，最後是會考。紅字是年級未通過率，最右欄是同期臺中市。</p>
+   <div class="card warnbox"><h3>⚠ 只能在同一張卡片裡比較</h3>
+    <p>不同年度的「七年級」是不同的學生。${ex?`例如 <b>${roc(exA.ym)} 七年級篩選</b>（${ex+1} 年會考屆）和 <b>${roc(exB.ym)} 七年級篩選</b>（${ex} 年會考屆）是兩群學生，不能拿來說「七年級進步或退步了」。`:''}</p>
+    <p>${ex?`要看同一群學生的變化，請沿著同一屆往下看：<b>${roc(exA.ym)} 七年級篩選 → ${roc(exC.ym)} 八年級篩選</b>。`:''}跨屆比較只能說「這一屆和那一屆的起點不同」，不能說明教學成效。</p></div>
+   ${ys.map((Y,k)=>`<div class="card scroll cohortcard" style="--cc:var(--${['c1','sea2','c2','c3'][k%4]})"><h3><span class="cdot"></span>${Y-3} 學年度入學・${Y} 年會考屆 <span class="tag">${status(Y)}</span></h3><table style="margin-top:8px">${TH}${rows(Y)}</table></div>`).join('')}
+   <div class="card scroll"><button class="btn" id="lfall" aria-expanded="${lfOpen}">${lfOpen?'收起':'展開'}依施測時間排列的原始表（跨屆，不能直接比較）</button>
+    <div ${lfOpen?'':'hidden'}><p class="note" style="margin-top:8px">同一個月份的七、八年級是不同屆的學生；每一列的標籤寫出它屬於哪一屆。</p>${tab(D.screen,sc,'篩選測驗（5 月，七、八年級）')}${tab(D.growth,gr,'成長測驗（12 月，七～九年級）')}</div></div>
+   <p class="note">成長測驗在 12 月施測七、八、九年級；篩選測驗在 5 月施測七、八年級。年級未通過率＝未通過人數 ÷ 年級學生數。</p></section>`;
+  $('#lfall').onclick=()=>{lfOpen=!lfOpen;viewLf()}}
 
 /* ================= 英語科專用的分頁 ================= */
 const IMG=k=>`img/${k}.png`;
