@@ -197,8 +197,9 @@ const roc=ym=>`${+ym.slice(0,4)-1911}.${ym.slice(4)}`;          // 202305 → 11
 const ymOf=(roy,mm)=>`${roy+1911}${mm}`;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('school-zh-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('school-zh-'+k,JSON.stringify(v))}catch(e){}}};
 
-/* 同一屆：Y 年會考 ← (Y−2).05 七年級篩選、(Y−2).12 八年級成長、(Y−1).05 八年級篩選、(Y−1).12 九年級成長 */
+/* 同一屆：Y 年會考 ← (Y−3).12 七年級成長、(Y−2).05 七年級篩選、(Y−2).12 八年級成長、(Y−1).05 八年級篩選、(Y−1).12 九年級成長 */
 function cohort(Y){return [
+  {kind:'growth',ym:ymOf(Y-3,'12'),g:7,label:'七年級・成長測驗'},
   {kind:'screen',ym:ymOf(Y-2,'05'),g:7,label:'七年級・篩選測驗'},
   {kind:'growth',ym:ymOf(Y-2,'12'),g:8,label:'八年級・成長測驗'},
   {kind:'screen',ym:ymOf(Y-1,'05'),g:8,label:'八年級・篩選測驗'},
@@ -218,7 +219,7 @@ function viewGuess(){
    <p class="lead">選一屆學生，看他們七、八年級時的學習扶助國語文未通過率（紅色框是篩選測驗），再猜他們 ${Y} 年參加會考時，國文「待加強」的比例。</p>
    <div class="btns" role="group" aria-label="選擇會考年度">${COHORTS.map(y=>`<button class="btn ${y===Y?'on':''}" data-y="${y}">${y} 年會考${capOf(y)?'':'（預測）'}</button>`).join('')}</div>
    <div class="card scroll"><table>${TH}${rowsHtml(Y)}</table>
-    <p class="note" style="margin:8px 0 0">${Y===116?'116 年會考的同一屆現在是九年級，九年級成長測驗（115.12）還沒有資料。':'篩選測驗在 5 月施測七、八年級；成長測驗在 12 月施測八、九年級。'}</p></div>
+    <p class="note" style="margin:8px 0 0">${Y===116?'116 年會考的同一屆現在是九年級，九年級成長測驗（115.12）還沒有資料。':'成長測驗在 12 月施測七、八、九年級；篩選測驗在 5 月施測七、八年級。'}</p></div>
    <div class="game">
     <div class="card guessbox"><h3>寫下你的猜測</h3>
      <div class="slider"><input type="range" id="gv" min="0" max="100" step="1" value="${store.get('last-'+Y,40)}" aria-label="猜測的待加強比例"><output id="go"></output></div>
@@ -246,11 +247,11 @@ function viewGuess(){
      <h3 style="margin-top:14px">同屆對照：未通過率與待加強</h3>${trendSvg()}`;
     list()}
   result()}
-function clue(Y){const c=cohort(Y),s7=c[0].d,s8=c[2].d;
+function clue(Y){const c=cohort(Y),s7=c[1].d,s8=c[3].d;
   return `<div class="kpis"><div class="kpi"><b>${s7?pct(s7.failGrade,1):'—'}</b><span>七年級篩選・年級未通過率</span></div><div class="kpi"><b>${s8?pct(s8.failGrade,1):'—'}</b><span>八年級篩選・年級未通過率</span></div><div class="kpi"><b>${s8?pct(s8.county,1):'—'}</b><span>同期臺中市八年級未通過率</span></div></div>`}
 /* 每一屆：七年級篩選、八年級篩選的年級未通過率與會考待加強 */
 function trendSvg(){const W=640,H=270,L=50,R=20,T=20,B=50,ys=COHORTS,X=i=>L+i*(W-L-R)/(ys.length-1),Y=v=>H-B-v/70*(H-T-B);
-  const ser=[{n:'七年級篩選 年級未通過率',c:'var(--c2)',f:y=>{const d=cohort(y)[0].d;return d?d.failGrade*100:null}},{n:'八年級篩選 年級未通過率',c:'var(--sea2)',f:y=>{const d=cohort(y)[2].d;return d?d.failGrade*100:null}},{n:'會考 待加強',c:'var(--c1)',f:y=>capOf(y)?capOf(y).school[0]:null}];
+  const ser=[{n:'七年級篩選 年級未通過率',c:'var(--c2)',f:y=>{const d=cohort(y)[1].d;return d?d.failGrade*100:null}},{n:'八年級篩選 年級未通過率',c:'var(--sea2)',f:y=>{const d=cohort(y)[3].d;return d?d.failGrade*100:null}},{n:'會考 待加強',c:'var(--c1)',f:y=>capOf(y)?capOf(y).school[0]:null}];
   let s='';for(let v=0;v<=70;v+=10)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--ink2)">${v}%</text>`;
   ys.forEach((y,i)=>s+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle" font-size="13" fill="var(--ink)">${y} 年會考${capOf(y)?'':'（預測）'}</text>`);
   ser.forEach(se=>{const pts=ys.map((y,i)=>[X(i),se.f(y)]).filter(p=>p[1]!=null);s+=`<polyline points="${pts.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="none" stroke="${se.c}" stroke-width="3"/>`;pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${Y(p[1])}" r="5" fill="${se.c}"/><text x="${p[0]}" y="${Y(p[1])-9}" text-anchor="middle" font-size="12" font-weight="700" fill="${se.c}">${p[1].toFixed(1)}</text>`)});
@@ -258,10 +259,10 @@ function trendSvg(){const W=640,H=270,L=50,R=20,T=20,B=50,ys=COHORTS,X=i=>L+i*(W
 
 /* ---------- 同屆對照總表 ---------- */
 function viewTable(){
-  $('#app').innerHTML=`<section class="view on"><h2>同屆對照總表</h2><p class="lead">每一列是一屆學生：七年級篩選 → 八年級成長 → 八年級篩選 → 九年級成長 → 會考。紅字是年級未通過率，括號內是同期臺中市的年級未通過率。</p>
-   <div class="card scroll"><table><tr><th>會考</th><th>七年級篩選</th><th>八年級成長</th><th>八年級篩選</th><th>九年級成長</th><th>會考 待加強</th><th>基礎</th><th>精熟</th><th>考生</th></tr>
+  $('#app').innerHTML=`<section class="view on"><h2>同屆對照總表</h2><p class="lead">每一列是一屆學生：七年級成長 → 七年級篩選 → 八年級成長 → 八年級篩選 → 九年級成長 → 會考。紅字是年級未通過率，括號內是同期臺中市的年級未通過率。</p>
+   <div class="card scroll"><table><tr><th>會考</th><th>七年級成長</th><th>七年級篩選</th><th>八年級成長</th><th>八年級篩選</th><th>九年級成長</th><th>會考 待加強</th><th>基礎</th><th>精熟</th><th>考生</th></tr>
    ${COHORTS.map(Y=>{const c=cohort(Y),cap=capOf(Y);return `<tr><th>${Y} 年</th>${c.map(r=>`<td>${r.d?`<b style="color:var(--red)">${pct(r.d.failGrade,1)}</b><br><span class="note">${roc(r.ym)}（${pct(r.d.county,1)}）</span>`:`<span class="note">${roc(r.ym)}<br>無資料</span>`}</td>`).join('')}${cap?`<td class="hot">${cap.school[0]}%</td><td>${cap.school[1]}%</td><td>${cap.school[2]}%</td><td>${cap.n}</td>`:'<td colspan="4" class="note">116 年 5 月會考後補上</td>'}</tr>`}).join('')}</table></div>
-   <div class="card">${trendSvg()}<p class="note">學習扶助未通過率從 109.05 開始，111–115 年會考各屆都有完整的七、八年級資料。</p></div></section>`}
+   <div class="card">${trendSvg()}<p class="note">學習扶助未通過率從 109.05 開始；111 年會考那一屆的七年級成長測驗（108.12）不在資料夾中，其餘各屆都有完整的七、八年級資料。</p></div></section>`}
 
 /* ---------- 會考五年趨勢 ---------- */
 function viewCap(){const ys=Object.keys(D.cap).map(Number);
@@ -437,7 +438,7 @@ function viewGuide(){const kc=(n,title,motto,dl,slides)=>`<article class="card" 
    <h2 style="margin-top:24px">二、會考前：同樣四件事，用學扶科技化評量先做一次</h2>
    <p class="lead">學習扶助科技化評量每年五月有篩選測驗（公布考古題${D.routeSubj==='math'?'與全國各題作答比例':''}），十二月有成長測驗（無考古題，提供施測後回饋訊息）。把講義的四個口訣搬到七、八年級，就能在會考前看到斷點。${D.routeSubj==='math'?'':`${SUBJ_NAME}科的學扶測驗報告是以「一組題目」統計（Ｏ全對、△部分答對、Ｘ全錯），沒有公布全國各題作答比例。`}</p>
    <div class="card scroll"><table style="min-width:760px"><tr><th>口訣</th><th>會考後（學力品質監控資料）</th><th>會考前（學扶科技化評量）</th><th>本網站哪裡看</th></tr>
-    <tr><td>成績報告追趨勢</td><td>各等級人數比例，與縣市、全國比較</td><td>同一屆學生七年級篩選 → 八年級成長 → 八年級篩選 → 九年級成長，追蹤同一群孩子的變化</td><td>${goBtn('guess','猜猜看')} ${goBtn('table','同屆對照總表')} ${goBtn('cap','會考五年趨勢')} ${goBtn('lf','學扶未通過率')}</td></tr>
+    <tr><td>成績報告追趨勢</td><td>各等級人數比例，與縣市、全國比較</td><td>同一屆學生七年級成長 → 七年級篩選 → 八年級成長 → 八年級篩選 → 九年級成長，追蹤同一群孩子的變化</td><td>${goBtn('guess','猜猜看')} ${goBtn('table','同屆對照總表')} ${goBtn('cap','會考五年趨勢')} ${goBtn('lf','學扶未通過率')}</td></tr>
     <tr><td>分項能力看進退</td><td>各分項能力通過率與全國差異</td><td>每題都標有學習內容或學習表現代碼，可把同一主題在不同年度、不同測驗的表現串起來看</td><td>${goBtn('ability','會考分項能力')} ${goBtn('route','同屆航線・主題彙整')}</td></tr>
     <tr><td>試題通過比高低</td><td>學校、縣市、全國各題通過率</td><td>本校在學扶各題（或各組題目）的答對情形，和會考同主題的題目對照</td><td>${goBtn('items','會考試題通過率')} ${goBtn('lfitems','學扶各學習內容')} ${goBtn('route','同屆航線')}</td></tr>
     <tr><td>試題分析找誘因</td><td>各等級學生的選項選答比例</td><td>${D.routeSubj==='math'?'篩選測驗各選項作答比例＋':''}施測後回饋訊息（評量重點、${D.routeSubj==='zh'?'選項分析、輔導活動':'教學建議'}）</td><td>${goBtn('route','同屆航線')} ${goBtn('cure','迷思解藥')} ${goBtn('micro','迷思微課程')}</td></tr></table></div>
